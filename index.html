@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eco Hero Kids - Pahlawan Lingkungan STEAM</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-green: #4CAF50;
+            --dark-green: #2E7D32;
+            --light-green: #C8E6C9;
+            --sky-blue: #2196F3;
+            --sun-yellow: #FFEB3B;
+            --accent-orange: #FF9800;
+            --white: #ffffff;
+            --organic: #795548;
+            --anorganic: #0277BD;
+            --bg-url: url('https://lh3.googleusercontent.com/d/1s2FDLgdF1D9aPruGquj0vovhr-9PmX9N');
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Quicksand', sans-serif;
+            background-image: linear-gradient(rgba(227, 242, 253, 0.6), rgba(227, 242, 253, 0.6)), var(--bg-url);
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            overflow-x: hidden;
+            color: #333;
+            min-height: 100vh;
+        }
+
+        /* --- ANIMASI BOUNCE LOGO --- */
+        .logo-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .logo-text {
+            font-family: 'Fredoka One', cursive;
+            font-size: 3.5rem;
+            color: var(--primary-green);
+            text-shadow: 4px 4px 0px white, 6px 6px 0px var(--dark-green);
+            animation: logoBounce 1.5s ease-in-out infinite;
+            display: inline-block;
+        }
+
+        @keyframes logoBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-25px); }
+        }
+
+        /* Efek bayangan di bawah logo yang ikut mengecil/membesar */
+        .logo-shadow {
+            width: 150px;
+            height: 15px;
+            background: rgba(0,0,0,0.1);
+            border-radius: 50%;
+            margin-top: -10px;
+            animation: shadowScale 1.5s ease-in-out infinite;
+        }
+
+        @keyframes shadowScale {
+            0%, 100% { transform: scale(1); opacity: 0.3; }
+            50% { transform: scale(0.6); opacity: 0.1; }
+        }
+
+        /* --- UI UTAMA --- */
+        .app-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            min-height: 100vh;
+            position: relative;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(3px);
+        }
+
+        .screen {
+            display: none;
+            width: 100%;
+            min-height: 100vh;
+            padding: 20px;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .active { display: flex; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* --- TOMBOL --- */
+        .btn {
+            background: var(--primary-green);
+            color: white;
+            border: none;
+            padding: 15px 35px;
+            font-size: 1.2rem;
+            font-family: 'Fredoka One', cursive;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 6px #1B5E20;
+            transition: 0.2s;
+            margin: 10px;
+            display: inline-block;
+        }
+
+        .btn:hover { transform: translateY(-3px); background: var(--dark-green); }
+        .btn:active { transform: translateY(3px); box-shadow: 0 2px #1B5E20; }
+        .btn-blue { background: var(--sky-blue); box-shadow: 0 6px #0D47A1; }
+        .btn-yellow { background: var(--sun-yellow); color: #827717; box-shadow: 0 6px #F9A825; }
+
+        /* --- HUD --- */
+        #hud {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            background: rgba(255,255,255,0.95);
+            padding: 10px 20px;
+            border-radius: 20px;
+            display: none;
+            z-index: 100;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border: 2px solid var(--primary-green);
+        }
+
+        .xp-bar-container {
+            width: 100px;
+            height: 10px;
+            background: #eee;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        #xp-progress {
+            height: 100%;
+            background: var(--sun-yellow);
+            width: 0%;
+            transition: 0.5s;
+        }
+
+        /* --- LOGIN & MENU --- */
+        .avatar-box {
+            display: flex;
+            gap: 15px;
+            margin: 20px 0;
+            justify-content: center;
+        }
+
+        .avatar-opt {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            border: 4px solid white;
+            cursor: pointer;
+            transition: 0.3s;
+            background: #FFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 35px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .avatar-opt.selected { border-color: var(--sun-yellow); transform: scale(1.1); background: var(--light-green); }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 20px;
+            width: 100%;
+            max-width: 850px;
+        }
+
+        .menu-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 30px;
+            border: 4px solid transparent;
+            cursor: pointer;
+            transition: 0.3s;
+            text-align: center;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .menu-card:hover { transform: translateY(-10px); border-color: var(--primary-green); }
+        .menu-card div { font-size: 60px; margin-bottom: 15px; }
+
+        /* --- MINI GAMES UI --- */
+        .trash-items { display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; min-height: 130px; padding: 25px; background: rgba(255,255,255,0.8); border-radius: 25px; backdrop-filter: blur(5px); width: 100%; max-width: 800px; margin-bottom: 20px; }
+        .trash { width: 65px; height: 65px; cursor: grab; font-size: 45px; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
+        .bins-container { display: flex; justify-content: center; gap: 40px; margin-top: 20px; }
+        .bin { width: 150px; height: 200px; border-radius: 20px 20px 10px 10px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; color: white; font-family: 'Fredoka One'; padding-bottom: 25px; position: relative; transition: 0.2s; box-shadow: 0 10px 0px rgba(0,0,0,0.2); }
+        .bin.organic { background: var(--organic); }
+        .bin.anorganic { background: var(--anorganic); }
+        .bin.drag-over { transform: scale(1.1); filter: brightness(1.1); }
+
+        #city-map {
+            width: 100%;
+            max-width: 800px;
+            height: 450px;
+            background: #C8E6C9;
+            border: 12px solid #81C784;
+            border-radius: 40px;
+            position: relative;
+            margin: 20px 0;
+            overflow: hidden;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+
+        /* --- OVERLAYS --- */
+        #overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); z-index: 200;
+            display: none; align-items: center; justify-content: center;
+        }
+        .modal {
+            background: white; padding: 40px; border-radius: 40px;
+            text-align: center; max-width: 550px; width: 90%;
+            border: 10px solid var(--sun-yellow); animation: popUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popUp { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        #confetti { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 300; }
+    </style>
+</head>
+<body>
+
+    <!-- HUD -->
+    <div id="hud">
+        <div style="display: flex; align-items: center; gap: 12px;">
+            <div id="hud-avatar" style="font-size: 35px;">👦</div>
+            <div>
+                <div id="hud-name" style="font-weight: bold; color: var(--dark-green); font-size: 1.1rem;">Hero</div>
+                <div style="font-size: 0.85rem;">Level <span id="hud-level">1</span></div>
+                <div class="xp-bar-container"><div id="xp-progress"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="app-container">
+        <!-- SCREEN: HOME -->
+        <section id="screen-home" class="screen active">
+            <div class="logo-container">
+                <div class="logo-text">ECO HERO KIDS</div>
+                <div class="logo-shadow"></div>
+            </div>
+            
+            <div style="background: rgba(255,255,255,0.95); padding: 30px; border-radius: 40px; box-shadow: 0 15px 35px rgba(0,0,0,0.15); width: 90%; max-width: 450px; border: 5px solid var(--primary-green); text-align: center;">
+                <h3 style="margin-top: 0;">Halo, Pahlawan Lingkungan!</h3>
+                <p>Masukkan namamu dan pilih karakter:</p>
+                <input type="text" id="input-name" placeholder="Siapa namamu?..." style="width: 100%; padding: 15px; border-radius: 20px; border: 3px solid #eee; font-size: 1.1rem; text-align: center; outline: none; font-family: inherit; margin-bottom: 10px;">
+                
+                <div class="avatar-box">
+                    <div class="avatar-opt selected" onclick="pickAvatar('👦', this)">👦</div>
+                    <div class="avatar-opt" onclick="pickAvatar('👧', this)">👧</div>
+                    <div class="avatar-opt" onclick="pickAvatar('🐱', this)">🐱</div>
+                    <div class="avatar-opt" onclick="pickAvatar('🤖', this)">🤖</div>
+                </div>
+                
+                <button class="btn" style="width: 100%; margin-top: 10px;" onclick="login()">AYO MAIN!</button>
+            </div>
+        </section>
+
+        <!-- SCREEN: MENU UTAMA -->
+        <section id="screen-menu" class="screen">
+            <h2 style="font-size: 2rem; margin-bottom: 30px;">Siap Menyelamatkan Bumi, <span id="player-greeting">Hero</span>?</h2>
+            <div class="menu-grid">
+                <div class="menu-card" onclick="goToGame(1)">
+                    <div>♻️</div>
+                    <h3>Pilah Sampah</h3>
+                    <p>Misi Kebersihan</p>
+                </div>
+                <div class="menu-card" onclick="goToGame(2)">
+                    <div>🍃</div>
+                    <h3>Buat Kompos</h3>
+                    <p>Misi Kesuburan</p>
+                </div>
+                <div class="menu-card" onclick="goToGame(3)">
+                    <div>🌇</div>
+                    <h3>Kota Hijau</h3>
+                    <p>Misi Masa Depan</p>
+                </div>
+                <div class="menu-card" onclick="showGallery()">
+                    <div>🏅</div>
+                    <h3>Koleksi Badge</h3>
+                    <p>Prestasimu</p>
+                </div>
+            </div>
+            
+            <div style="margin-top: 40px; display: flex; flex-wrap: wrap; justify-content: center; gap: 15px;">
+                <button class="btn btn-yellow" onclick="generateSertifikat()">🏆 Sertifikat</button>
+                <button class="btn btn-blue" onclick="toggleAudio()" style="min-width: 200px;">🎵 Musik: <span id="music-status">OFF</span></button>
+            </div>
+        </section>
+
+        <!-- MINI GAME 1: PILAH SAMPAH -->
+        <section id="screen-game1" class="screen">
+            <div style="width: 100%; display: flex; justify-content: space-between; align-items: center; max-width: 800px; margin-bottom: 20px;">
+                <button class="btn" style="padding: 10px 25px;" onclick="backToMenu()">🔙 Kembali</button>
+                <div style="background: white; padding: 12px 25px; border-radius: 20px; font-weight: bold; border: 3px solid var(--primary-green); font-size: 1.2rem;">
+                    ⏳ <span id="timer1">60</span>s | ⭐ <span id="score1">0</span>
+                </div>
+            </div>
+            <h2>Pilah Sampah dengan Benar!</h2>
+            <div class="trash-items" id="trash-container"></div>
+            <div class="bins-container">
+                <div class="bin organic" data-type="organic" ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="dropTrash(event)">
+                    <span>ORGANIK</span>
+                </div>
+                <div class="bin anorganic" data-type="anorganic" ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="dropTrash(event)">
+                    <span>ANORGANIK</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- MINI GAME 2: KOMPOS -->
+        <section id="screen-game2" class="screen">
+            <button class="btn" style="position: absolute; top: 15px; left: 15px;" onclick="backToMenu()">🔙 Kembali</button>
+            <h2>Misi: Kebun Organik</h2>
+            <div style="display: flex; gap: 40px; align-items: center; flex-wrap: wrap; justify-content: center; margin-top: 20px;">
+                <div style="width: 220px; height: 280px; background: #5D4037; border-radius: 25px; border: 10px solid #3E2723; position: relative; overflow: hidden; box-shadow: 0 15px 25px rgba(0,0,0,0.2);">
+                    <div id="komposter-fill" style="position: absolute; bottom: 0; width: 100%; height: 0%; background: #2b1d1a; transition: 1s;"></div>
+                    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 50px;">🗑️</div>
+                </div>
+                <div id="compost-materials" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px;"></div>
+            </div>
+            <div style="margin-top: 40px; width: 100%; max-width: 600px; height: 120px; background: #8D6E63; border-radius: 60px 60px 0 0; display: flex; justify-content: center; align-items: flex-end; border-bottom: 12px solid #5D4037;">
+                <div id="p1" style="display:none; font-size: 50px; margin: 0 10px;">🌱</div>
+                <div id="p2" style="display:none; font-size: 60px; margin: 0 10px;">🌿</div>
+                <div id="p3" style="display:none; font-size: 70px; margin: 0 10px;">🌻</div>
+                <div id="p4" style="display:none; font-size: 80px; margin: 0 10px;">🌳</div>
+            </div>
+        </section>
+
+        <!-- MINI GAME 3: KOTA HIJAU -->
+        <section id="screen-game3" class="screen">
+            <button class="btn" style="position: absolute; top: 15px; left: 15px;" onclick="backToMenu()">🔙 Kembali</button>
+            <div style="background: white; padding: 10px 30px; border-radius: 25px; display: flex; gap: 30px; margin-bottom: 15px; font-weight: bold; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+                <span>😊 Bahagia: <b id="city-happy">50</b>%</span>
+                <span>🧼 Bersih: <b id="city-clean">50</b>%</span>
+            </div>
+            <div id="city-map"><div id="pollution" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0); pointer-events: none; transition: 1s;"></div></div>
+            <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; background: rgba(255,255,255,0.9); padding: 20px; border-radius: 30px;">
+                <button class="btn btn-blue" onclick="addCityAsset('🌲', 'green')">🌲 Pohon</button>
+                <button class="btn btn-blue" onclick="addCityAsset('☀️', 'green')">☀️ Panel</button>
+                <button class="btn btn-blue" onclick="addCityAsset('🚲', 'green')">🚲 Sepeda</button>
+                <button class="btn btn-yellow" onclick="addCityAsset('🏭', 'pollute')">🏭 Pabrik</button>
+                <button class="btn btn-yellow" onclick="addCityAsset('🚗', 'pollute')">🚗 Mobil</button>
+            </div>
+            <div style="margin-top: 20px; font-weight: bold; color: var(--dark-green); background: white; padding: 10px 25px; border-radius: 25px;">
+                🤖 AI Robot: <span id="ai-msg">"Ayo bangun kota hijau!"</span>
+            </div>
+            <button class="btn" style="margin-top: 15px;" onclick="finishCity()">Nilai Kota</button>
+        </section>
+    </div>
+
+    <!-- OVERLAYS -->
+    <div id="overlay"><div class="modal" id="modal-content"></div></div>
+    <canvas id="confetti"></canvas>
+
+    <!-- AUDIO -->
+    <audio id="sfx-correct" src="https://assets.mixkit.co/sfx/preview/mixkit-bright-notifaction-message-2895.mp3"></audio>
+    <audio id="sfx-wrong" src="https://assets.mixkit.co/sfx/preview/mixkit-funny-fail-low-tone-2856.mp3"></audio>
+    <audio id="sfx-win" src="https://assets.mixkit.co/sfx/preview/mixkit-winning-chime-2029.mp3"></audio>
+    <audio id="bg-music" loop src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"></audio>
+
+    <script>
+        let userData = { name: "Pahlawan", avatar: "👦", xp: 0, level: 1, badges: [] };
+        let musicOn = false;
+
+        // --- CORE FUNCTIONS ---
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('screen-' + id).classList.add('active');
+            if(id !== 'home') document.getElementById('hud').style.display = 'block';
+        }
+
+        function pickAvatar(icon, el) {
+            userData.avatar = icon;
+            document.querySelectorAll('.avatar-opt').forEach(a => a.classList.remove('selected'));
+            el.classList.add('selected');
+        }
+
+        function login() {
+            const name = document.getElementById('input-name').value;
+            if(!name) { showModal("Eits!", "Tuliskan namamu dulu ya!", "Oke!"); return; }
+            userData.name = name;
+            document.getElementById('player-greeting').innerText = name;
+            updateHUD();
+            showScreen('menu');
+            localStorage.setItem('ecoHeroData_v3', JSON.stringify(userData));
+        }
+
+        function updateHUD() {
+            document.getElementById('hud-name').innerText = userData.name;
+            document.getElementById('hud-avatar').innerText = userData.avatar;
+            document.getElementById('hud-level').innerText = userData.level;
+            document.getElementById('xp-progress').style.width = (userData.xp % 100) + '%';
+        }
+
+        function addXP(val) {
+            userData.xp += val;
+            let newLevel = Math.floor(userData.xp / 100) + 1;
+            if(newLevel > userData.level) {
+                userData.level = newLevel;
+                showModal("Hore! Naik Level!", `Selamat ${userData.name}, kamu Level ${newLevel}!`, "Keren!");
+                playSFX('win');
+            }
+            updateHUD();
+            localStorage.setItem('ecoHeroData_v3', JSON.stringify(userData));
+        }
+
+        function playSFX(id) {
+            const sfx = document.getElementById('sfx-' + id);
+            if(sfx) { sfx.currentTime = 0; sfx.play().catch(() => {}); }
+        }
+
+        function toggleAudio() {
+            const music = document.getElementById('bg-music');
+            musicOn ? music.pause() : music.play().catch(() => {});
+            musicOn = !musicOn;
+            document.getElementById('music-status').innerText = musicOn ? "ON" : "OFF";
+        }
+
+        function showModal(title, text, btnText = "Lanjut!", cb = null) {
+            const overlay = document.getElementById('overlay');
+            const content = document.getElementById('modal-content');
+            content.innerHTML = `<h2>${title}</h2><p>${text}</p><button class="btn" id="m-btn">${btnText}</button>`;
+            overlay.style.display = 'flex';
+            document.getElementById('m-btn').onclick = () => { overlay.style.display = 'none'; if(cb) cb(); };
+        }
+
+        function backToMenu() { clearInterval(gameTimer); showScreen('menu'); }
+
+        // --- GAME 1: SAMPAH ---
+        let gameTimer, score1 = 0;
+        const trashTypes = [
+            { img: '🍼', type: 'anorganic' }, { img: '🍂', type: 'organic' }, 
+            { img: '🍌', type: 'organic' }, { img: '🥫', type: 'anorganic' },
+            { img: '🍎', type: 'organic' }, { img: '🔋', type: 'anorganic' },
+            { img: '📦', type: 'anorganic' }, { img: '🍉', type: 'organic' }
+        ];
+
+        function initGame1() {
+            score1 = 0; document.getElementById('score1').innerText = score1;
+            const container = document.getElementById('trash-container'); container.innerHTML = "";
+            [...trashTypes].sort(() => Math.random() - 0.5).forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'trash'; div.draggable = true; div.innerText = item.img;
+                div.id = 't-' + Math.random(); div.dataset.type = item.type;
+                div.ondragstart = (e) => e.dataTransfer.setData("text", e.target.id);
+                container.appendChild(div);
+            });
+            let time = 60; document.getElementById('timer1').innerText = time;
+            gameTimer = setInterval(() => {
+                time--; document.getElementById('timer1').innerText = time;
+                if(time <= 0) { clearInterval(gameTimer); finishGame1(); }
+            }, 1000);
+        }
+
+        function dragOver(e) { e.preventDefault(); e.currentTarget.classList.add('drag-over'); }
+        function dragLeave(e) { e.currentTarget.classList.remove('drag-over'); }
+        function dropTrash(e) {
+            e.preventDefault();
+            const el = document.getElementById(e.dataTransfer.getData("text"));
+            const binType = e.currentTarget.dataset.type;
+            e.currentTarget.classList.remove('drag-over');
+            if(el && el.dataset.type === binType) {
+                playSFX('correct'); score1 += 10; document.getElementById('score1').innerText = score1;
+                el.remove(); if(!document.querySelector('.trash')) { clearInterval(gameTimer); finishGame1(); }
+            } else {
+                playSFX('wrong'); showModal("Ups!", "Salah tempat! Coba lagi ya.", "Oke");
+            }
+        }
+
+        function finishGame1() {
+            addXP(score1 + 20); if(!userData.badges.includes("Ahli Daur Ulang")) userData.badges.push("Ahli Daur Ulang");
+            startConfetti(); showModal("Misi Selesai!", `Skor: ${score1}. Kamu dapat badge <b>Ahli Daur Ulang</b>!`, "Lanjut Level 2", () => goToGame(2));
+        }
+
+        // --- GAME 2: KOMPOS ---
+        const items2 = [
+            { img: '🌿', ok: true }, { img: '🥚', ok: true }, { img: '🍟', ok: false },
+            { img: '🥤', ok: false }, { img: '🪵', ok: true }, { img: '🥩', ok: false },
+            { img: '🍊', ok: true }, { img: '🔋', ok: false }, { img: '🥗', ok: true }
+        ];
+        let cFill = 0;
+        function initGame2() {
+            cFill = 0; document.getElementById('komposter-fill').style.height = "0%";
+            document.querySelectorAll('[id^="p"]').forEach(p => p.style.display = 'none');
+            const grid = document.getElementById('compost-materials'); grid.innerHTML = "";
+            items2.forEach(m => {
+                const b = document.createElement('button'); b.className = "btn btn-blue";
+                b.style.fontSize = "35px"; b.innerHTML = m.img;
+                b.onclick = () => {
+                    if(m.ok) {
+                        playSFX('correct'); cFill += 20; 
+                        document.getElementById('komposter-fill').style.height = cFill + "%";
+                        b.style.opacity = 0.3; b.disabled = true;
+                        if(cFill >= 20) document.getElementById('p1').style.display = 'block';
+                        if(cFill >= 40) document.getElementById('p2').style.display = 'block';
+                        if(cFill >= 70) document.getElementById('p3').style.display = 'block';
+                        if(cFill >= 100) { document.getElementById('p4').style.display = 'block'; setTimeout(finishGame2, 1000); }
+                    } else { playSFX('wrong'); showModal("Eits!", "Bahan ini tidak bisa jadi kompos.", "Paham"); }
+                };
+                grid.appendChild(b);
+            });
+        }
+        function finishGame2() {
+            addXP(100); if(!userData.badges.includes("Pahlawan Kompos")) userData.badges.push("Pahlawan Kompos");
+            startConfetti(); showModal("Subur Sekali!", "Kebunmu jadi indah! Dapat badge <b>Pahlawan Kompos</b>.", "Misi 3", () => goToGame(3));
+        }
+
+        // --- GAME 3: KOTA ---
+        let cH = 50, cC = 50;
+        function initGame3() { cH = 50; cC = 50; document.getElementById('city-map').innerHTML = '<div id="pollution" style="position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0);pointer-events:none;transition:1s;"></div>'; updateCity(); }
+        function addCityAsset(e, type) {
+            const div = document.createElement('div'); div.style.position = 'absolute';
+            div.style.left = (Math.random()*85)+'%'; div.style.top = (Math.random()*85)+'%';
+            div.style.fontSize = '40px'; div.innerText = e;
+            document.getElementById('city-map').appendChild(div);
+            if(type === 'green') { cH += 5; cC += 10; playSFX('correct'); } else { cH += 2; cC -= 15; playSFX('wrong'); }
+            updateCity();
+        }
+        function updateCity() {
+            cH = Math.min(100, Math.max(0, cH)); cC = Math.min(100, Math.max(0, cC));
+            document.getElementById('city-happy').innerText = cH; document.getElementById('city-clean').innerText = cC;
+            const p = document.getElementById('pollution'); const m = document.getElementById('ai-msg');
+            if(cC < 40) { m.innerText = "Udaranya kotor! Ayo tanam pohon."; p.style.backgroundColor = "rgba(0,0,0,0.4)"; }
+            else if(cC > 75) { m.innerText = "Kota yang sangat asri!"; p.style.backgroundColor = "rgba(0,0,0,0)"; }
+            else { m.innerText = "Kota mulai rapi, pertahankan!"; p.style.backgroundColor = "rgba(0,0,0,0.15)"; }
+        }
+        function finishCity() {
+            addXP(150); if(cC > 70 && !userData.badges.includes("Arsitek Kota Hijau")) userData.badges.push("Arsitek Kota Hijau");
+            startConfetti(); showModal("Kota Masa Depan!", cC > 60 ? "Kota kamu sangat bersih!" : "Coba kurangi polusi ya.", "Selesai", backToMenu);
+        }
+
+        function goToGame(n) { showScreen('game' + n); if(n===1) initGame1(); if(n===2) initGame2(); if(n===3) initGame3(); }
+        function showGallery() { let list = userData.badges.map(b => `<li>${b}</li>`).join(''); showModal("Koleksimu", `<ul>${list || 'Belum ada badge'}</ul>`); }
+        function generateSertifikat() { showModal("Sertifikat", `Diberikan kepada <b>${userData.name}</b> sebagai Pahlawan Lingkungan!`, "Hebat!"); }
+
+        function startConfetti() {
+            const canvas = document.getElementById('confetti'); const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+            let parts = []; for(let i=0; i<100; i++) parts.push({x: Math.random()*canvas.width, y: -20, r: Math.random()*6+4, color: `hsl(${Math.random()*360}, 70%, 50%)`, v: Math.random()*4+2});
+            let start = Date.now();
+            function d() {
+                ctx.clearRect(0,0,canvas.width,canvas.height);
+                parts.forEach(p => { ctx.beginPath(); ctx.fillStyle = p.color; ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill(); p.y += p.v; });
+                if(Date.now() - start < 3000) requestAnimationFrame(d);
+            }
+            d();
+        }
+
+        window.onload = () => {
+            const s = localStorage.getItem('ecoHeroData_v3');
+            if(s) { userData = JSON.parse(s); document.getElementById('input-name').value = userData.name; updateHUD(); }
+        };
+    </script>
+</body>
+</html>
